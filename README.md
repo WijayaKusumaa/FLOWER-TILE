@@ -20,6 +20,14 @@ A browser-based decorative tile designer. Build a tile from layered glaze, motif
 
 No build step and no dependencies. Open `index.html` in a modern browser (Chrome, Edge, Safari or Firefox with CSS `:has()`, `oklch()` and relative colour support).
 
+## Deploy (GitHub Pages)
+
+The workflow in `.github/workflows/deploy.yml` publishes the site on every push to `main`.
+
+1. Push the project to a GitHub repository (branch `main`).
+2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push again (or run the workflow from the **Actions** tab). The site goes live at `https://<username>.github.io/<repository>/`.
+
 ## Files
 
 | File | Purpose |
@@ -28,6 +36,7 @@ No build step and no dependencies. Open `index.html` in a modern browser (Chrome
 | `style.css` | Design system, tile engine and responsive rules |
 | `script.js` | Tile data, rendering, controls, storage |
 | `LICENSE` | MIT licence |
+| `.github/workflows/deploy.yml` | GitHub Pages deployment |
 
 ## Using the exported markup
 
