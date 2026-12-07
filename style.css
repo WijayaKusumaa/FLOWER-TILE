@@ -1,0 +1,1258 @@
+/*
+ * FLWER TILE - J Studio
+ * Created by Wijaya Kusuma (c) 2026. MIT License.
+ *
+ * Sections:
+ *   1. Design tokens        7. Tile wall
+ *   2. Global styles        8. Inspector
+ *   3. TILE ENGINE          9. Inputs
+ *   4. Application layout  10. Dialog
+ *   5. Navigation          11. Responsive rules
+ *   6. Library / Workspace
+ */
+
+/* ---------- 1. Design tokens ---------- */
+
+:root {
+  color-scheme: light;
+
+  /* FLWER palette: warm paper, forest green, terracotta */
+  --bg: #ece4d3;
+  --bg-2: #f6f1e5;
+  --surface: #fffdf8;
+  --surface-2: #f0e8d6;
+
+  --line: rgba(31, 42, 36, 0.12);
+  --line-strong: rgba(31, 42, 36, 0.24);
+
+  --ink: #1f2a24;
+  --muted: #56625b;
+  --faint: #8a918b;
+
+  --gold: #1f3a2e;
+  --brass: #b4472c;
+  --danger: #b3392f;
+  --on-gold: #fffdf8;
+  --hero-bg: radial-gradient(circle at 50% 30%, #38574a, #1c2a23 78%);
+  --stage-glow: rgba(180, 71, 44, 0.1);
+  --grout: #2b312d;
+
+  --radius: 8px;
+  --radius-sm: 6px;
+  --ease: 0.16s cubic-bezier(0.3, 0, 0.2, 1);
+  --header-h: 52px;
+
+  --serif: "Playfair Display", "Iowan Old Style", Georgia, serif;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+/* ---------- 2. Global styles ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* Dark theme: charcoal and graphite with ivory and brass accents */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111214;
+  --bg-2: #181a1d;
+  --surface: #202226;
+  --surface-2: #282b30;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --ink: #f4f4f2;
+  --muted: #a1a4aa;
+  --faint: #737780;
+  --gold: #e9dcc2;
+  --brass: #c6a979;
+  --danger: #e0706a;
+  --on-gold: #1a1710;
+  --hero-bg: radial-gradient(circle at 50% 35%, #2c2f35, #1a1c20 75%);
+  --stage-glow: rgba(233, 220, 194, 0.05);
+  --grout: #0b0c0d;
+}
+
+/* ---------- 3. TILE ENGINE (unchanged) ---------- */
+
+.tile {
+  /* defaults – overridden per tile */
+  --base: #144c9b;
+  --gloss: 1;
+  --v: 0;
+  --motif-color: #fff;
+  --motif-size: 0.7;
+  --motif-rotate: 0deg;
+  --depth: 0.5;
+  --count: 12;
+  --corner-color: #fff;
+  --corner-size: 0.15;
+  --frame-color: #fff;
+  --frame-size: 0.38;
+  --frame-width: 0.02;
+  --center-color: #fff;
+  --center-size: 0.07;
+  --pattern-color: #000;
+  --pattern-opacity: 0.25;
+
+  /* handy lengths */
+  --cs: calc(var(--corner-size) * 1em);
+  --fs: calc(var(--frame-size) * 1em);
+  --fw: calc(var(--frame-width) * 1em);
+  --ce: calc(var(--center-size) * 1em);
+  --pc: color-mix(in oklch, var(--pattern-color) calc(var(--pattern-opacity) * 100%), transparent);
+
+  position: relative;
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  overflow: hidden;
+  border-radius: calc(0.07em + var(--v) * 0.025em);
+  background:
+    var(--frame-layer, none),
+    var(--corner-layer, none),
+    var(--pattern-layer, none),
+    /* relative colour syntax: hand-made tiles are fired a touch lighter or darker */
+    oklch(from var(--base) calc(l + var(--v) * 0.03) c h);
+  box-shadow:
+    inset 0.025em 0.025em 0.03em rgb(255 255 255 / 0.45),
+    inset -0.025em -0.035em 0.05em rgb(0 0 0 / 0.35),
+    0 0.03em 0.06em rgb(0 0 0 / 0.5);
+
+  /* motif box */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc((1 - var(--motif-size)) * 0.5em);
+    rotate: calc(var(--motif-rotate) + var(--turn, 0deg));
+  }
+
+  /* center ornament under the glaze */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle 0.22em at var(--lx, 30%) var(--ly, 22%), rgb(255 255 255 / calc(0.5 * var(--gloss))), transparent),
+      radial-gradient(circle 1.4em at var(--lx, 30%) var(--ly, 22%), rgb(255 255 255 / calc(0.18 * var(--gloss))), transparent),
+      linear-gradient(135deg, rgb(255 255 255 / calc(0.22 * var(--gloss))), transparent 35% 70%, rgb(0 0 0 / 0.1)),
+      radial-gradient(closest-side, transparent 75%, rgb(0 0 0 / 0.16)),
+      var(--center-layer, none);
+  }
+}
+
+/* Patterns */
+.tile[data-pattern="lattice"] {
+  --pattern-layer:
+    linear-gradient(45deg, transparent calc(50% - 0.012em), var(--pc) 0 calc(50% + 0.012em), transparent 0),
+    linear-gradient(-45deg, transparent calc(50% - 0.012em), var(--pc) 0 calc(50% + 0.012em), transparent 0);
+}
+
+.tile[data-pattern="grid"] {
+  --pattern-layer:
+    repeating-linear-gradient(0deg, var(--pc) 0 0.012em, transparent 0.012em 0.125em),
+    repeating-linear-gradient(90deg, var(--pc) 0 0.012em, transparent 0.012em 0.125em);
+}
+
+.tile[data-pattern="dots"] {
+  --pattern-layer: radial-gradient(circle, var(--pc) 0.022em, transparent 0.027em) 0 0 / 0.125em 0.125em;
+}
+
+/* Corner ornaments – quarter circles join into full circles on a wall */
+.tile[data-corner="quarter"] {
+  --corner-layer:
+    radial-gradient(circle at 0 0, var(--corner-color) var(--cs), transparent calc(var(--cs) + 0.005em)),
+    radial-gradient(circle at 100% 0, var(--corner-color) var(--cs), transparent calc(var(--cs) + 0.005em)),
+    radial-gradient(circle at 0 100%, var(--corner-color) var(--cs), transparent calc(var(--cs) + 0.005em)),
+    radial-gradient(circle at 100% 100%, var(--corner-color) var(--cs), transparent calc(var(--cs) + 0.005em));
+}
+
+.tile[data-corner="triangle"] {
+  --corner-layer:
+    linear-gradient(135deg, var(--corner-color) var(--cs), transparent calc(var(--cs) + 0.005em)),
+    linear-gradient(225deg, var(--corner-color) var(--cs), transparent calc(var(--cs) + 0.005em)),
+    linear-gradient(45deg, var(--corner-color) var(--cs), transparent calc(var(--cs) + 0.005em)),
+    linear-gradient(315deg, var(--corner-color) var(--cs), transparent calc(var(--cs) + 0.005em));
+}
+
+.tile[data-corner="dot"] {
+  --dot: calc(var(--cs) * 0.35);
+  --corner-layer:
+    radial-gradient(circle at var(--cs) var(--cs), var(--corner-color) var(--dot), transparent calc(var(--dot) + 0.005em)),
+    radial-gradient(circle at calc(1em - var(--cs)) var(--cs), var(--corner-color) var(--dot), transparent calc(var(--dot) + 0.005em)),
+    radial-gradient(circle at var(--cs) calc(1em - var(--cs)), var(--corner-color) var(--dot), transparent calc(var(--dot) + 0.005em)),
+    radial-gradient(circle at calc(1em - var(--cs)) calc(1em - var(--cs)), var(--corner-color) var(--dot), transparent calc(var(--dot) + 0.005em));
+}
+
+/* Frames */
+.tile[data-frame="ring"] {
+  --frame-layer: radial-gradient(circle,
+    transparent calc(var(--fs) - var(--fw)),
+    var(--frame-color) calc(var(--fs) - var(--fw) + 0.004em) var(--fs),
+    transparent calc(var(--fs) + 0.005em));
+}
+
+/* a square outline: frame colour square with a base colour square on top */
+.tile[data-frame="square"] {
+  --frame-layer:
+    linear-gradient(var(--base), var(--base)) center / calc(2 * (var(--fs) - var(--fw))) calc(2 * (var(--fs) - var(--fw))) no-repeat,
+    linear-gradient(var(--frame-color), var(--frame-color)) center / calc(2 * var(--fs)) calc(2 * var(--fs)) no-repeat;
+}
+
+/* Center ornaments */
+.tile[data-center="dot"] {
+  --center-layer: radial-gradient(circle, var(--center-color) var(--ce), transparent calc(var(--ce) + 0.005em));
+}
+
+.tile[data-center="ring"] {
+  --center-layer: radial-gradient(circle,
+    transparent calc(var(--ce) * 0.46),
+    var(--center-color) calc(var(--ce) * 0.46 + 0.004em) var(--ce),
+    transparent calc(var(--ce) + 0.005em));
+}
+
+/* a ring around a pupil in the base colour */
+.tile[data-center="eye"] {
+  --center-layer: radial-gradient(circle,
+    var(--base) calc(var(--ce) * 0.41),
+    var(--center-color) calc(var(--ce) * 0.41 + 0.004em) var(--ce),
+    transparent calc(var(--ce) + 0.005em));
+}
+
+/* Motifs */
+
+/* Four elliptical petals plus four small buds, sized relative to the motif box */
+.tile[data-motif="flower"]::before {
+  --pw: calc(var(--depth) * 28%);
+  --bud: color-mix(in oklch, var(--motif-color) 55%, var(--base));
+  background:
+    radial-gradient(var(--pw) 28% at 50% 25%, var(--motif-color) 95%, transparent),
+    radial-gradient(var(--pw) 28% at 50% 75%, var(--motif-color) 95%, transparent),
+    radial-gradient(28% var(--pw) at 25% 50%, var(--motif-color) 95%, transparent),
+    radial-gradient(28% var(--pw) at 75% 50%, var(--motif-color) 95%, transparent),
+    radial-gradient(circle at 18% 18%, var(--bud) 6%, transparent 7%),
+    radial-gradient(circle at 82% 18%, var(--bud) 6%, transparent 7%),
+    radial-gradient(circle at 18% 82%, var(--bud) 6%, transparent 7%),
+    radial-gradient(circle at 82% 82%, var(--bud) 6%, transparent 7%);
+}
+
+/* A diamond frame: an even-odd polygon whose inner path is the hole */
+.tile[data-motif="diamond"]::before {
+  --h: calc(var(--depth) * 50%);
+  background: linear-gradient(160deg, color-mix(in oklch, var(--motif-color), white 15%), var(--motif-color));
+  clip-path: polygon(evenodd,
+    50% 0, 100% 50%, 50% 100%, 0 50%, 50% 0,
+    50% calc(50% - var(--h)), calc(50% - var(--h)) 50%, 50% calc(50% + var(--h)), calc(50% + var(--h)) 50%, 50% calc(50% - var(--h)));
+}
+
+/* Conic rays, masked into a ring */
+.tile[data-motif="sunburst"]::before {
+  --period: calc(360deg / var(--count));
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--motif-color) 0 calc(var(--period) * var(--depth)), transparent 0 var(--period));
+  -webkit-mask: radial-gradient(circle, transparent 15%, #000 15.5%);
+  mask: radial-gradient(circle, transparent 15%, #000 15.5%);
+}
+
+/* Star outline is generated for any number of points (see --star) */
+.tile[data-motif="star"]::before {
+  background: var(--motif-color);
+  clip-path: var(--star, polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%));
+}
+
+/* Four overlapping lobes around a center disc – the classic quatrefoil */
+.tile[data-motif="quatrefoil"]::before {
+  --lobe: calc(12% + var(--depth) * 20%);
+  background:
+    radial-gradient(var(--lobe) var(--lobe) at 50% 50%, var(--motif-color) 98%, transparent),
+    radial-gradient(var(--lobe) var(--lobe) at 50% 25%, var(--motif-color) 98%, transparent),
+    radial-gradient(var(--lobe) var(--lobe) at 75% 50%, var(--motif-color) 98%, transparent),
+    radial-gradient(var(--lobe) var(--lobe) at 50% 75%, var(--motif-color) 98%, transparent),
+    radial-gradient(var(--lobe) var(--lobe) at 25% 50%, var(--motif-color) 98%, transparent);
+}
+
+.tile[data-motif="circle"]::before {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent calc(var(--depth) * 100%), var(--motif-color) calc(var(--depth) * 100% + 0.5%));
+}
+
+/* ---------- 4. Application layout ---------- */
+
+.creator {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 328px;
+  grid-template-areas: "library stage controls";
+  /* desktop: panels scroll independently under the fixed header */
+  height: calc(100dvh - var(--header-h));
+}
+
+.panel-kicker {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ---------- 5. Navigation ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  block-size: var(--header-h);
+  padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    color: var(--ink);
+
+    span {
+      margin-inline-start: 10px;
+      padding-inline-start: 12px;
+      border-inline-start: 1px solid var(--line-strong);
+      font-family: var(--serif);
+      font-size: 14px;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--brass);
+    }
+  }
+}
+
+.brand-mark {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.workspace-title {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 16px;
+}
+
+.theme-toggle {
+  min-block-size: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: background var(--ease);
+
+  &:hover {
+    background: var(--surface-2);
+  }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+
+  i {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: #7fb685;
+  }
+}
+
+/* ---------- 6. Library / Workspace ---------- */
+
+.credit {
+  margin: 28px 0 0;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--faint);
+
+  b {
+    font-weight: 600;
+    color: var(--muted);
+  }
+}
+
+.library {
+  grid-area: library;
+  overflow-y: auto;
+  padding: 20px 16px 32px;
+  border-inline-end: 1px solid var(--line);
+  background: var(--bg-2);
+
+  h2 {
+    margin: 0 0 10px;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  h2 + .shelf {
+    margin-bottom: 24px;
+  }
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.swatch {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted);
+  transition: background var(--ease), border-color var(--ease), color var(--ease);
+
+  .tile {
+    font-size: 56px;
+    transition: translate var(--ease), box-shadow var(--ease);
+  }
+
+  span:last-child {
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &:hover {
+    background: var(--surface-2);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  &:hover .tile {
+    translate: 0 -2px;
+  }
+
+  &[aria-current="true"] {
+    background: var(--surface-2);
+    border-color: var(--brass);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--brass);
+  }
+}
+
+/* The hint only shows while "My tiles" is empty */
+.empty-hint {
+  margin: -12px 0 0;
+  padding: 16px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--faint);
+
+  b {
+    font-weight: 600;
+    color: var(--muted);
+  }
+}
+
+.library:has([data-shelf="custom"] .swatch) .empty-hint {
+  display: none;
+}
+
+.stage {
+  grid-area: stage;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 22px;
+  overflow-y: auto;
+  padding: 28px 28px 40px;
+  background:
+    radial-gradient(55% 40% at 50% 28%, var(--stage-glow), transparent 70%),
+    var(--bg);
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: 100%;
+}
+
+.name {
+  inline-size: 18ch;
+  max-inline-size: 100%;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  transition: background var(--ease), border-color var(--ease);
+
+  &:hover {
+    border-color: var(--line);
+  }
+
+  &:focus {
+    outline: none;
+    background: var(--bg-2);
+    border-color: var(--brass);
+  }
+}
+
+.badge {
+  padding: 2px 9px;
+  border: 1px solid rgba(198, 169, 121, 0.4);
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--brass);
+  animation: pop 0.2s ease-out;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.hero {
+  padding: clamp(18px, 4vw, 36px);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--hero-bg);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    inset 0 10px 30px rgba(0, 0, 0, 0.45),
+    0 30px 50px -26px rgba(31, 42, 36, 0.6);
+  animation: appear 0.35s ease-out;
+}
+
+.tile--hero {
+  font-size: min(300px, 62vw, 42dvh);
+  box-shadow:
+    inset 0.025em 0.025em 0.03em rgb(255 255 255 / 0.45),
+    inset -0.025em -0.035em 0.05em rgb(0 0 0 / 0.35),
+    0 0.06em 0.12em rgb(0 0 0 / 0.55);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+
+  button {
+    min-block-size: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: background var(--ease), border-color var(--ease), color var(--ease), transform var(--ease);
+
+    &:hover {
+      background: var(--surface-2);
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+
+    /* primary */
+    &[data-action="save"] {
+      border-color: transparent;
+      background: var(--gold);
+      color: var(--on-gold);
+
+      &:hover {
+        background: #2c5442;
+      }
+    }
+
+    /* subtle utilities */
+    &[data-action="reset"],
+    &[data-action="markup"] {
+      border-color: transparent;
+      background: none;
+      color: var(--muted);
+
+      &:hover {
+        background: var(--surface);
+        color: var(--ink);
+      }
+    }
+
+    &[data-action="markup"] {
+      font-family: ui-monospace, "Cascadia Mono", monospace;
+      font-size: 12px;
+    }
+
+    /* destructive */
+    &.danger {
+      border-color: rgba(224, 112, 106, 0.35);
+      background: none;
+      color: var(--danger);
+
+      &:hover {
+        background: rgba(224, 112, 106, 0.14);
+      }
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}
+
+/* ---------- 7. Tile wall ---------- */
+
+.wall-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-inline-size: 100%;
+  padding-block-start: 22px;
+  border-block-start: 1px solid var(--line);
+  inline-size: min(100%, 560px);
+  container-type: inline-size;
+}
+
+.wall-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  inline-size: 100%;
+}
+
+.turns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 28px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+
+  input {
+    accent-color: var(--brass);
+    inline-size: 15px;
+    block-size: 15px;
+  }
+}
+
+/* Repeating the tile shows how corners and edges join */
+.wall {
+  --n: 8;
+  display: grid;
+  grid-template-columns: repeat(var(--n), auto);
+  gap: 3px;
+  padding: 10px;
+  max-inline-size: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--grout);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+
+  /* tiles scale with the wall's container, so 8 columns always fit */
+  .tile {
+    font-size: min(56px, calc((100cqw - 46px) / 8));
+  }
+}
+
+/* Quarter turns rotate only the motif, so the glaze keeps catching the light from one side */
+.wall[data-turns] .tile {
+  --turn: calc(var(--q) * 90deg);
+}
+
+/* ---------- 8. Inspector ---------- */
+
+.controls {
+  grid-area: controls;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 20px 16px 32px;
+  border-inline-start: 1px solid var(--line);
+  background: var(--bg-2);
+  counter-reset: section;
+
+  /* the inspector is a deep green panel against the paper workspace */
+  --bg-2: #1c2a23;
+  --surface: #26392f;
+  --surface-2: #314a3d;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --ink: #f3eee2;
+  --muted: #bcc6bb;
+  --faint: #8d9c90;
+  --gold: #ecd9a6;
+  --brass: #e0a25a;
+  color: var(--ink);
+
+  .panel-kicker {
+    margin-bottom: 4px;
+  }
+
+  fieldset {
+    display: grid;
+    gap: 10px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 0 14px;
+    border: 0;
+    border-block-end: 1px solid var(--line);
+  }
+
+  legend {
+    inline-size: 100%;
+    padding: 0 0 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink);
+    counter-increment: section;
+
+    &::before {
+      content: "0" counter(section) " — ";
+      color: var(--brass);
+    }
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) 56px;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 30px;
+    font-size: 13px;
+    color: var(--muted);
+    transition: opacity var(--ease);
+  }
+}
+
+/* Parameters of a layer that is switched off are dimmed – pure :has() */
+.controls fieldset:has(select option[value="none"]:checked) .param {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Motif-specific controls and labels follow the chosen shape */
+.controls :is(.only-star, .only-sunburst, .depth span) {
+  display: none;
+}
+
+.controls {
+  &:has(option[value="star"]:checked) :is(.only-star, .for-star),
+  &:has(option[value="sunburst"]:checked) :is(.only-sunburst, .for-sunburst),
+  &:has(option[value="flower"]:checked) .for-flower,
+  &:has(option[value="diamond"]:checked) .for-diamond,
+  &:has(option[value="circle"]:checked) .for-circle,
+  &:has(option[value="quatrefoil"]:checked) .for-quatrefoil {
+    display: grid;
+  }
+}
+
+.depth span {
+  grid-column: 1;
+}
+
+:root[data-theme="dark"] .controls {
+  --bg-2: #181a1d;
+  --surface: #202226;
+  --surface-2: #282b30;
+  --gold: #e9dcc2;
+  --brass: #c6a979;
+  --muted: #a1a4aa;
+  --faint: #737780;
+}
+
+/* ---------- 9. Inputs ---------- */
+
+.controls output.value {
+  font: 12px ui-monospace, "Cascadia Mono", monospace;
+  text-align: end;
+  color: var(--faint);
+}
+
+.controls output.hex {
+  font-size: 11px;
+}
+
+.controls select {
+  grid-column: 2 / -1;
+  min-block-size: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--ease), background var(--ease);
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &:focus-visible {
+    outline-offset: 0;
+    border-color: var(--brass);
+  }
+}
+
+.controls input[type="color"] {
+  inline-size: 100%;
+  block-size: 28px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+
+  &::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  &::-webkit-color-swatch {
+    border: 0;
+    border-radius: 3px;
+  }
+
+  &::-moz-color-swatch {
+    border: 0;
+    border-radius: 3px;
+  }
+}
+
+.controls input[type="range"] {
+  --fill: 50%;
+  inline-size: 100%;
+  block-size: 24px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+
+  &::-webkit-slider-runnable-track {
+    block-size: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--brass) var(--fill), var(--surface-2) var(--fill));
+  }
+
+  &::-moz-range-track {
+    block-size: 4px;
+    border-radius: 2px;
+    background: var(--surface-2);
+  }
+
+  &::-moz-range-progress {
+    block-size: 4px;
+    border-radius: 2px;
+    background: var(--brass);
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 14px;
+    block-size: 14px;
+    margin-block-start: -5px;
+    border: 2px solid var(--bg-2);
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 1px var(--brass);
+    transition: transform var(--ease);
+  }
+
+  &::-moz-range-thumb {
+    inline-size: 10px;
+    block-size: 10px;
+    border: 2px solid var(--bg-2);
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 1px var(--brass);
+  }
+
+  &:hover::-webkit-slider-thumb,
+  &:active::-webkit-slider-thumb {
+    transform: scale(1.25);
+  }
+}
+
+/* ---------- 10. Dialog ---------- */
+
+.markup-dialog {
+  inline-size: min(580px, 92vw);
+  padding: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg-2);
+  color: var(--ink);
+  box-shadow: 0 30px 80px rgba(31, 42, 36, 0.35);
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 0.2s, translate 0.2s, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition: background 0.2s, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+  }
+
+  &[open]::backdrop {
+    background: rgb(20 28 23 / 0.6);
+  }
+
+  @starting-style {
+    &[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+
+    code {
+      font-family: ui-monospace, "Cascadia Mono", monospace;
+      color: var(--gold);
+    }
+  }
+
+  textarea {
+    inline-size: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    font: 12px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    resize: vertical;
+
+    &:focus {
+      outline: none;
+      border-color: var(--brass);
+    }
+  }
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+
+  button {
+    min-block-size: 36px;
+    padding: 0 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    font-weight: 500;
+    transition: background var(--ease);
+
+    &:hover {
+      background: var(--surface-2);
+    }
+
+    &.copy {
+      border-color: transparent;
+      background: var(--gold);
+      color: var(--on-gold);
+    }
+  }
+}
+
+@keyframes appear {
+  from { opacity: 0; translate: 0 6px; }
+}
+
+@keyframes pop {
+  from { opacity: 0; scale: 0.9; }
+}
+
+/* ---------- 11. Responsive rules ---------- */
+
+@media (max-width: 1180px) {
+  .creator {
+    grid-template-columns: 208px minmax(0, 1fr) 300px;
+  }
+
+  .stage {
+    padding-inline: 18px;
+  }
+}
+
+/* Tablet: canvas on top, library + inspector below; the page scrolls */
+@media (max-width: 960px) {
+  .creator {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "library" "controls";
+  }
+
+  .stage,
+  .library,
+  .controls {
+    overflow: visible;
+  }
+
+  .library,
+  .controls {
+    border-inline: 0;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .shelf {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 28px;
+
+    .panel-kicker {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .tile--hero {
+    font-size: min(300px, 62vw);
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    grid-template-columns: 1fr auto;
+    padding-inline: 14px;
+  }
+
+  .workspace-title,
+  .status {
+    display: none;
+  }
+
+  .brand h1 span {
+    display: none;
+  }
+
+  .stage {
+    padding: 20px 14px 28px;
+  }
+
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 14px;
+
+    label {
+      min-block-size: 40px;
+      grid-template-columns: 84px minmax(0, 1fr) 52px;
+    }
+
+    select {
+      min-block-size: 40px;
+      font-size: 16px; /* avoids iOS zoom on focus */
+    }
+
+    input[type="color"] {
+      block-size: 36px;
+    }
+
+    input[type="range"] {
+      block-size: 32px;
+    }
+  }
+
+  .actions button {
+    flex: 1 1 auto;
+    min-block-size: 44px;
+  }
+
+  .theme-toggle {
+    min-block-size: 40px;
+    padding-inline: 14px;
+  }
+
+  .name {
+    font-size: 26px;
+  }
+
+  .wall {
+    padding: 6px;
+    gap: 2px;
+
+  }
+
+  .library {
+    padding-inline: 14px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 400px) {
+  .brand h1 {
+    font-size: 17px;
+    letter-spacing: 0.2em;
+  }
+
+  .brand-mark {
+    display: none;
+  }
+
+  .stage,
+  .controls,
+  .library {
+    padding-inline: 10px;
+  }
+
+  .controls label {
+    grid-template-columns: 74px minmax(0, 1fr) 48px;
+    gap: 8px;
+  }
+}
+
+/* Large and ultra-wide screens: scale the workspace up */
+@media (min-width: 1600px) {
+  .creator {
+    grid-template-columns: 280px minmax(0, 1fr) 360px;
+  }
+
+  .tile--hero {
+    font-size: min(380px, 48dvh);
+  }
+
+  .shelf .tile {
+    font-size: 64px;
+  }
+
+  .wall-wrap {
+    inline-size: min(100%, 680px);
+  }
+
+  .wall .tile {
+    font-size: min(68px, calc((100cqw - 46px) / 8));
+  }
+}
+
+/* Touch devices: no hover lift, comfortable targets */
+@media (hover: none) {
+  .swatch:hover .tile {
+    translate: none;
+  }
+
+  .actions button {
+    min-block-size: 44px;
+  }
+}
+
+/* Short landscape screens (phones / small laptops) */
+@media (max-height: 520px) and (min-width: 961px) {
+  .tile--hero {
+    font-size: min(300px, 36dvh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none;
+    transition-duration: 0.01ms;
+  }
+}

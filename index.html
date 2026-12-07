@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!--
+  FLWER TILE - J Studio
+  Created by Wijaya Kusuma (c) 2026. MIT License.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="author" content="Wijaya Kusuma">
+    <meta name="description" content="FLWER TILE by J Studio - a browser-based decorative tile designer by Wijaya Kusuma.">
+    <title>FLWER TILE — J Studio</title>
+  </head>
+  <body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="12" cy="12" r="2" fill="currentColor"/>
+      </svg>
+      <h1>FLWER TILE <span>J Studio</span></h1>
+    </div>
+    <p class="workspace-title">Tile workspace</p>
+    <div class="header-tools">
+      <p class="status" title="Custom tiles are stored in this browser (localStorage)"><i aria-hidden="true"></i>Stored locally</p>
+      <button type="button" class="theme-toggle" aria-label="Switch colour theme">Dark</button>
+    </div>
+  </header>
+
+  <main class="creator">
+    <!-- Library -->
+    <aside class="library" aria-label="Tile library">
+      <p class="panel-kicker">Library</p>
+      <h2>Recipes</h2>
+      <div class="shelf" data-shelf="recipe"></div>
+      <h2>My tiles</h2>
+      <div class="shelf" data-shelf="custom"></div>
+      <p class="empty-hint">No custom tiles yet. Modify a recipe and press <b>Save as new</b>.</p>
+      <p class="credit">Created by <b>Wijaya Kusuma</b><br>J Studio &copy; 2026</p>
+    </aside>
+
+    <!-- Preview -->
+    <section class="stage" aria-label="Preview">
+      <div class="titlebar">
+        <input class="name" type="text" aria-label="Tile name" maxlength="28" spellcheck="false">
+        <span class="badge" hidden>modified</span>
+      </div>
+
+      <div class="hero">
+        <span class="tile tile--hero"></span>
+      </div>
+
+      <div class="actions">
+        <button type="button" data-action="save">Save as new</button>
+        <button type="button" data-action="random">Randomize</button>
+        <button type="button" data-action="reset">Reset</button>
+        <button type="button" data-action="markup">Markup</button>
+        <button type="button" data-action="delete" class="danger">Delete</button>
+      </div>
+
+      <div class="wall-wrap">
+        <div class="wall-head">
+          <span class="section-label">Tile wall · 8 × 3</span>
+          <label class="turns"><input type="checkbox" class="turns-toggle"> Quarter turns</label>
+        </div>
+        <div class="wall"></div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <form class="controls" aria-label="Tile layers">
+      <p class="panel-kicker">Properties</p>
+      <fieldset>
+        <legend>Glaze</legend>
+        <label>Colour <input type="color" name="base"></label>
+        <label>Gloss <input type="range" name="gloss" min="0" max="1.5" step="0.05"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Motif</legend>
+        <label>Shape
+          <select name="motif.type">
+            <option value="none">None</option>
+            <option value="flower">Flower</option>
+            <option value="diamond">Diamond</option>
+            <option value="sunburst">Sunburst</option>
+            <option value="star">Star</option>
+            <option value="circle">Circle</option>
+            <option value="quatrefoil">Quatrefoil</option>
+          </select>
+        </label>
+        <label class="param">Colour <input type="color" name="motif.color"></label>
+        <label class="param">Size <input type="range" name="motif.size" min="0.2" max="1" step="0.01"></label>
+        <label class="param">Rotate <input type="range" name="motif.rotate" min="0" max="90" step="0.5"></label>
+        <label class="param only-star">Points <input type="range" name="motif.points" min="3" max="16" step="1"></label>
+        <label class="param only-sunburst">Rays <input type="range" name="motif.count" min="4" max="36" step="1"></label>
+        <label class="param depth">
+          <span class="for-flower">Petal width</span><span class="for-diamond">Hole</span><span class="for-sunburst">Ray width</span><span class="for-star">Inner radius</span><span class="for-circle">Hole</span><span class="for-quatrefoil">Lobes</span>
+          <input type="range" name="motif.depth" min="0" max="0.95" step="0.01">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Corners</legend>
+        <label>Ornament
+          <select name="corner.type">
+            <option value="none">None</option>
+            <option value="quarter">Quarter circles</option>
+            <option value="triangle">Triangles</option>
+            <option value="dot">Dots</option>
+          </select>
+        </label>
+        <label class="param">Colour <input type="color" name="corner.color"></label>
+        <label class="param">Size <input type="range" name="corner.size" min="0.04" max="0.4" step="0.01"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Frame</legend>
+        <label>Shape
+          <select name="frame.type">
+            <option value="none">None</option>
+            <option value="ring">Ring</option>
+            <option value="square">Square</option>
+          </select>
+        </label>
+        <label class="param">Colour <input type="color" name="frame.color"></label>
+        <label class="param">Size <input type="range" name="frame.size" min="0.15" max="0.5" step="0.005"></label>
+        <label class="param">Width <input type="range" name="frame.width" min="0.005" max="0.12" step="0.005"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Center</legend>
+        <label>Shape
+          <select name="center.type">
+            <option value="none">None</option>
+            <option value="dot">Dot</option>
+            <option value="ring">Ring</option>
+            <option value="eye">Eye</option>
+          </select>
+        </label>
+        <label class="param">Colour <input type="color" name="center.color"></label>
+        <label class="param">Size <input type="range" name="center.size" min="0.02" max="0.3" step="0.005"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pattern</legend>
+        <label>Type
+          <select name="pattern.type">
+            <option value="none">None</option>
+            <option value="lattice">Lattice</option>
+            <option value="grid">Grid</option>
+            <option value="dots">Dots</option>
+          </select>
+        </label>
+        <label class="param">Colour <input type="color" name="pattern.color"></label>
+        <label class="param">Strength <input type="range" name="pattern.opacity" min="0.05" max="1" step="0.05"></label>
+      </fieldset>
+    </form>
+  </main>
+
+  <dialog class="markup-dialog">
+    <h3>Tile markup</h3>
+    <p>Markup for this tile (it uses the <code>.tile</code> CSS of this pen):</p>
+    <textarea readonly rows="7"></textarea>
+    <form method="dialog" class="dialog-actions">
+      <button type="button" class="copy">Copy</button>
+      <button>Close</button>
+    </form>
+  </dialog>
+  <script src="./script.js"></script>
+  </body>
+</html>
